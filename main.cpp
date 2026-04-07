@@ -1,27 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// Build a BST from a list of integers by insertion
-struct Node { int val; Node* l; Node* r; Node(int v): val(v), l(nullptr), r(nullptr) {} };
-
-static Node* insert_bst(Node* root, int v){
-    if(!root) return new Node(v);
-    if(v < root->val) root->l = insert_bst(root->l, v);
-    else root->r = insert_bst(root->r, v);
-    return root;
-}
-
-// Reverse inorder to find k-th largest
-static bool kth_largest(Node* root, int &k, int &ans){
-    if(!root) return false;
-    if(kth_largest(root->r, k, ans)) return true;
-    if(--k == 0){ ans = root->val; return true; }
-    return kth_largest(root->l, k, ans);
-}
-
-static void destroy(Node* root){
-    if(!root) return; destroy(root->l); destroy(root->r); delete root;
-}
+// We don't need to rebuild the BST for kth-largest; use nth_element in O(n)
 
 // Trim helpers
 static inline string trim(const string &s){
@@ -114,21 +94,13 @@ int main(){
         }
     }
 
-    // Build BST from values (values come from level-order of a BST, but insertion preserves BST)
-    Node* root = nullptr;
-    for(int v: vals) root = insert_bst(root, v);
-
-    int k = cnt;
-    int ans = -1;
-    if(root && k>0){
-        kth_largest(root, k, ans);
+    if(vals.empty() || cnt < 1 || cnt > (int)vals.size()){
+        return 0;
     }
-
-    if(ans!=INT_MIN){
-        cout << ans << "\n";
-    }
-
-    destroy(root);
+    int n = (int)vals.size();
+    int idx = n - cnt; // 0-based index for kth largest in ascending order
+    nth_element(vals.begin(), vals.begin() + idx, vals.end());
+    int ans = vals[idx];
+    cout << ans << "\n";
     return 0;
 }
-
